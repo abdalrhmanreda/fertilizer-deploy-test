@@ -1,0 +1,463 @@
+{
+  "producers_by_company": [
+    {
+      "name": "Name",
+      "ticker": "Ticker/Code",
+      "price": "Price",
+      "change_pct": "Change %",
+      "market_cap_bn": "Market Cap in bn",
+      "home_country": "Home Country",
+      "export_markets": "Export Markets",
+      "exchange": "Exchange",
+      "ranking": "Ranking/100",
+      "exposure": "Exposure"
+    },
+    {
+      "name": "Abu Kir",
+      "ticker": "ABUK",
+      "price": 100,
+      "change_pct": 5,
+      "market_cap_bn": 100,
+      "home_country": "Egypt",
+      "export_markets": "Egypt, Europe, Brazil",
+      "exchange": "EGX",
+      "ranking": 90,
+      "exposure": 0.6
+    },
+    {
+      "name": "Mopco",
+      "ticker": "MPCO",
+      "price": 70,
+      "change_pct": 1,
+      "market_cap_bn": 150,
+      "home_country": "Egypt",
+      "export_markets": "Egypt, Europe, Brazil",
+      "exchange": "EGX",
+      "ranking": 100,
+      "exposure": 0.5
+    },
+    {
+      "name": "Yara",
+      "ticker": "YAR",
+      "price": 20,
+      "change_pct": 2,
+      "market_cap_bn": 20,
+      "home_country": "Norwegian",
+      "export_markets": "Europe, Brazil",
+      "exchange": "OSLO, NASDAQ",
+      "ranking": 70,
+      "exposure": 0.7
+    },
+    {
+      "name": "SABIC",
+      "ticker": 2020,
+      "price": 30,
+      "change_pct": -1,
+      "market_cap_bn": 30,
+      "home_country": "Saudi",
+      "export_markets": "Africa, Asia",
+      "exchange": "Tadawuel",
+      "ranking": 60,
+      "exposure": 0.5
+    },
+    {
+      "name": "CF Industries Holdings",
+      "ticker": "CF",
+      "price": 26,
+      "change_pct": -5,
+      "market_cap_bn": 60,
+      "home_country": "US",
+      "export_markets": "US, Europe",
+      "exchange": "NASDAQ",
+      "ranking": 20,
+      "exposure": 0.3
+    }
+  ],
+  "producers_by_country": [
+    {
+      "country": "Country",
+      "production": "Production",
+      "consumption": "Consumption",
+      "imports": "Imports",
+      "exports": "Exports"
+    },
+    {
+      "country": "Brazil",
+      "production": 5,
+      "consumption": 2,
+      "imports": 1,
+      "exports": 3
+    },
+    {
+      "country": "China",
+      "production": 60,
+      "consumption": 30,
+      "imports": 2,
+      "exports": 30
+    },
+    {
+      "country": "Russia",
+      "production": 80,
+      "consumption": 40,
+      "imports": 0,
+      "exports": 40
+    },
+    {
+      "country": "Saudi Arabia",
+      "production": 200,
+      "consumption": 160,
+      "imports": 0,
+      "exports": 40
+    },
+    {
+      "country": "Egypt",
+      "production": 70,
+      "consumption": 50,
+      "imports": 0.5,
+      "exports": 20
+    }
+  ],
+  "crop_consumption": [
+    {
+      "crop": "Top Corp Consumption",
+      "urea_consumption": "Urea Consumption",
+      "price_per_ton": "Price/ton",
+      "change_pct": "Change %",
+      "top_consumer": "Top Consumer",
+      "top_producer": "Top Producers",
+      "top_exporter": "Top Exporter",
+      "top_importer": "Top Importers",
+      "fertilizer_crop_price_ratio": "Fertlizer/Corp price ratio"
+    },
+    {
+      "crop": "Wheat",
+      "urea_consumption": 40,
+      "price_per_ton": 300,
+      "change_pct": 5,
+      "top_consumer": "Egypt",
+      "top_producer": "Russia",
+      "top_exporter": "US",
+      "top_importer": "Egypt",
+      "fertilizer_crop_price_ratio": 50
+    },
+    {
+      "crop": "Corn",
+      "urea_consumption": 60,
+      "price_per_ton": 500,
+      "change_pct": 2,
+      "top_consumer": "China",
+      "top_producer": "US",
+      "top_exporter": "Ukraine",
+      "top_importer": "China",
+      "fertilizer_crop_price_ratio": 10
+    },
+    {
+      "crop": "Soybeans",
+      "urea_consumption": 70,
+      "price_per_ton": 500,
+      "change_pct": 2,
+      "top_consumer": "China",
+      "top_producer": "US",
+      "top_exporter": "US",
+      "top_importer": "China",
+      "fertilizer_crop_price_ratio": 70
+    },
+    {
+      "crop": "Sugar",
+      "urea_consumption": 100,
+      "price_per_ton": 200,
+      "change_pct": -2,
+      "top_consumer": "Brazil",
+      "top_producer": "Brazil",
+      "top_exporter": "Brazil",
+      "top_importer": "Europe",
+      "fertilizer_crop_price_ratio": 40
+    },
+    {
+      "crop": "Rice",
+      "urea_consumption": 200,
+      "price_per_ton": 300,
+      "change_pct": -4,
+      "top_consumer": "China",
+      "top_producer": "China",
+      "top_exporter": "India",
+      "top_importer": "Egypt",
+      "fertilizer_crop_price_ratio": 60
+    }
+  ],
+  "consumption_by_country": [
+    {
+      "country": "Country",
+      "production": "Production",
+      "consumption": "Consumption",
+      "imports": "Imports",
+      "exports": "Exports",
+      "total_harvested_area": "Total Harvested Area"
+    },
+    {
+      "country": "Brazil",
+      "production": 5,
+      "consumption": 2,
+      "imports": 1,
+      "exports": 3,
+      "total_harvested_area": 200
+    },
+    {
+      "country": "China",
+      "production": 60,
+      "consumption": 30,
+      "imports": 2,
+      "exports": 30,
+      "total_harvested_area": 500
+    },
+    {
+      "country": "Russia",
+      "production": 80,
+      "consumption": 40,
+      "imports": 0,
+      "exports": 40,
+      "total_harvested_area": 400
+    },
+    {
+      "country": "Saudi Arabia",
+      "production": 200,
+      "consumption": 160,
+      "imports": 0,
+      "exports": 40,
+      "total_harvested_area": 300
+    },
+    {
+      "country": "Egypt",
+      "production": 70,
+      "consumption": 50,
+      "imports": 0.5,
+      "exports": 20,
+      "total_harvested_area": 800
+    }
+  ],
+  "ammonia_routes": [
+    {
+      "route": "Natural Gas SMR",
+      "feedstock": "19.9 mmbtu gas",
+      "fuel": "10.5 MMBtu gas",
+      "gross": "30.4 mmbtu gas",
+      "electricity_mwh": 0.08,
+      "steam_mwh": -1.33,
+      "co2_intensity": 1.8,
+      "mdea": "Yes",
+      "category": "Natural Gas"
+    },
+    {
+      "route": "Natural Gas ATR",
+      "feedstock": "24.5 mmbtu gas",
+      "fuel": "2.0 MMBtu gas",
+      "gross": "26.5 mmbtu gas",
+      "electricity_mwh": 0.28,
+      "steam_mwh": 0,
+      "co2_intensity": 1.6,
+      "mdea": "Yes",
+      "category": "Natural Gas"
+    },
+    {
+      "route": "SMR with CCS",
+      "feedstock": "19.9 mmbtu gas",
+      "fuel": "10.5 MMBtu gas",
+      "gross": "30.4 mmbtu gas",
+      "electricity_mwh": 0.28,
+      "steam_mwh": -0.86,
+      "co2_intensity": 0.1,
+      "mdea": "Yes",
+      "category": "Carbon Capture"
+    },
+    {
+      "route": "ATR with CCS",
+      "feedstock": "24.5 mmbtu gas",
+      "fuel": "2.0 MMBtu gas",
+      "gross": "26.5 mmbtu gas",
+      "electricity_mwh": 0.42,
+      "steam_mwh": 0,
+      "co2_intensity": 0.1,
+      "mdea": "Yes",
+      "category": "Carbon Capture"
+    },
+    {
+      "route": "Methane Pyrolysis",
+      "feedstock": "38.4 mmbtu gas",
+      "fuel": "0",
+      "gross": "38.4 mmbtu gas",
+      "electricity_mwh": 2.33,
+      "steam_mwh": -0.44,
+      "co2_intensity": 0,
+      "mdea": "No",
+      "category": "Green"
+    },
+    {
+      "route": "Coal Gasification",
+      "feedstock": "0.78 t coal",
+      "fuel": "0.63 t coal",
+      "gross": "1.41 t coal",
+      "electricity_mwh": 1.03,
+      "steam_mwh": -0.36,
+      "co2_intensity": 3.2,
+      "mdea": "Yes",
+      "category": "Coal"
+    },
+    {
+      "route": "Coal with CCS",
+      "feedstock": "0.78 t coal",
+      "fuel": "0.63 t coal",
+      "gross": "1.41 t coal",
+      "electricity_mwh": 1.36,
+      "steam_mwh": 0.72,
+      "co2_intensity": 0.2,
+      "mdea": "Yes",
+      "category": "Carbon Capture"
+    },
+    {
+      "route": "Electrolysis",
+      "feedstock": "0",
+      "fuel": "0",
+      "gross": "\u2014",
+      "electricity_mwh": 10,
+      "steam_mwh": -0.44,
+      "co2_intensity": 0,
+      "mdea": "No",
+      "category": "Green"
+    },
+    {
+      "route": "Biomass Gasification",
+      "feedstock": "0.78 t biomass",
+      "fuel": "0.69 t biomass",
+      "gross": "1.47 t biomass",
+      "electricity_mwh": 0.39,
+      "steam_mwh": 0,
+      "co2_intensity": 0,
+      "mdea": "Yes",
+      "category": "Green"
+    }
+  ],
+  "urea_products": [
+    {
+      "product": "Granular Urea",
+      "ammonia_ton": 0.56,
+      "nat_gas_plant_mmbtu": 4.1,
+      "electricity_kwh": 170,
+      "nat_gas_feedstock_mmbtu": 19.9,
+      "nat_gas_fuel_mmbtu": 10.5,
+      "total_nat_gas": 21.124,
+      "total_electricity": 214.8,
+      "nitrogen_pct": 0.46,
+      "description": "Standard agricultural urea produced by reacting ammonia with CO2, granulated into 2-4 mm spherical particles for broadcast application."
+    },
+    {
+      "product": "Prilled Urea",
+      "ammonia_ton": 0.56,
+      "nat_gas_plant_mmbtu": 3.5,
+      "electricity_kwh": 140,
+      "nat_gas_feedstock_mmbtu": 19.9,
+      "nat_gas_fuel_mmbtu": 10.5,
+      "total_nat_gas": 20.524,
+      "total_electricity": 184.8,
+      "nitrogen_pct": 0.46,
+      "description": "Same chemistry as granular urea but formed into smaller 1-2 mm prills in a prilling tower. Common in Asian and Middle Eastern markets."
+    },
+    {
+      "product": "Sulfur-Coated Urea",
+      "granular_urea_ton": 0.8,
+      "sulfur_ton": 0.16,
+      "sealant_wax_kg": 20,
+      "electricity_kwh": 80,
+      "nitrogen_pct": "30-38%",
+      "sulfur_pct": "12-20%",
+      "description": "Controlled-release urea coated with molten elemental sulfur, providing dual N+S nutrition."
+    },
+    {
+      "product": "Polymer-Coated Urea",
+      "granular_urea_ton": 0.96,
+      "polymeric_mdi_kg": 25,
+      "polyether_polyol_kg": 14,
+      "electricity_kwh": 0.12,
+      "nitrogen_pct": "42-46%",
+      "description": "Premium controlled-release urea with precise polymer membrane coating engineered for temperature-responsive release."
+    },
+    {
+      "product": "Urease Inhibitor Urea",
+      "granular_urea_ton": 0.999,
+      "nbpt_kg": 1,
+      "electricity_kwh": 25,
+      "nitrogen_pct": 0.46,
+      "description": "Urea coated with NBPT to prevent ammonia volatilization for 7-14 days. Mandatory in EU since 2022."
+    },
+    {
+      "product": "Nitrification Inhibitor Urea",
+      "granular_urea_ton": 0.995,
+      "dcd_kg": 7.5,
+      "electricity_kwh": 25,
+      "nitrogen_pct": 0.46,
+      "description": "Urea coated with DCD/DMPP to slow nitrification, preventing leaching and N2O emissions for 4-10 weeks."
+    },
+    {
+      "product": "Liquid Urea (UAN)",
+      "granular_urea_ton": 0.33,
+      "ammonium_nitrate_ton": 0.4,
+      "electricity_kwh": 10,
+      "nitrogen_pct": "28-32%",
+      "description": "Aqueous solution of urea and ammonium nitrate (UAN 28, 30, or 32% N) for liquid injection or fertigation."
+    },
+    {
+      "product": "Industrial Urea",
+      "ammonia_ton": 0.56,
+      "nat_gas_mmbtu": 4.1,
+      "electricity_kwh": 170,
+      "nitrogen_pct": "28-32%",
+      "description": "High-purity urea for DEF/AdBlue (32.5% solution for diesel SCR), melamine feedstock, UF resin, feed grade, or pharmaceutical grade."
+    }
+  ],
+  "value_chain": [
+    {
+      "level": 1,
+      "name": "Fertilizers",
+      "ag_use": "Global Soil Health",
+      "top_producers": "Multi-Regional",
+      "key_inputs": "N, P, K Bases",
+      "global_demand_mt": 220,
+      "active": false
+    },
+    {
+      "level": 2,
+      "name": "Nitrogenous",
+      "ag_use": "Corn, Wheat, Rice",
+      "top_producers": "China, India, US",
+      "key_inputs": "Ammonia, Natural Gas",
+      "global_demand_mt": 110,
+      "active": false
+    },
+    {
+      "level": 3,
+      "name": "Urea",
+      "ag_use": "Broadcasting",
+      "top_producers": "Yara, CF, Nutrien",
+      "key_inputs": "Liquid Ammonia",
+      "global_demand_mt": 85,
+      "active": false
+    },
+    {
+      "level": 4,
+      "name": "Granular Urea",
+      "ag_use": "Bulk Blending / Mech Spreading",
+      "top_producers": "SABIC, QAFCO, Ma'aden",
+      "key_inputs": "Granulation Process",
+      "global_demand_mt": 58,
+      "active": true
+    },
+    {
+      "level": 4,
+      "name": "Prilled Urea",
+      "ag_use": "Solution / Small Scale",
+      "top_producers": "Local Domestic",
+      "key_inputs": "Prilling Tower",
+      "global_demand_mt": 27,
+      "active": false
+    }
+  ]
+}

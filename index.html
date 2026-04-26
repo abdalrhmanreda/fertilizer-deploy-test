@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AgriIntel - Granular Urea Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "tertiary-fixed-dim": "#66d8d2","tertiary": "#002524","outline": "#74777f",
+          "on-secondary-fixed": "#002111","error": "#ba1a1a","on-tertiary": "#ffffff",
+          "on-error-container": "#93000a","on-tertiary-fixed-variant": "#00504d",
+          "surface-bright": "#f7fafc","on-surface-variant": "#43474e",
+          "primary-fixed-dim": "#adc7f7","on-secondary-fixed-variant": "#005231",
+          "tertiary-container": "#003d3a","surface-container": "#ebeef0",
+          "on-background": "#181c1e","secondary-fixed-dim": "#83d8a6",
+          "on-primary-fixed": "#001b3c","tertiary-fixed": "#84f5ee",
+          "on-primary-container": "#86a0cd","primary-container": "#1a365d",
+          "surface": "#f7fafc","surface-dim": "#d7dadc",
+          "surface-container-low": "#f1f4f6","on-primary-fixed-variant": "#2d476f",
+          "background": "#f7fafc","secondary": "#0a6c44","primary": "#002045",
+          "outline-variant": "#c4c6cf","on-surface": "#181c1e","on-error": "#ffffff",
+          "inverse-surface": "#2d3133","secondary-container": "#9ff5c1",
+          "inverse-on-surface": "#eef1f3","surface-container-lowest": "#ffffff",
+          "primary-fixed": "#d6e3ff","surface-container-high": "#e5e9eb",
+          "inverse-primary": "#adc7f7","on-primary": "#ffffff","surface-variant": "#e0e3e5",
+          "secondary-fixed": "#9ff5c1","on-secondary": "#ffffff",
+          "on-tertiary-container": "#34afa9","error-container": "#ffdad6",
+          "on-tertiary-fixed": "#00201e","surface-tint": "#455f88",
+          "surface-container-highest": "#e0e3e5","on-secondary-container": "#167249"
+        },
+        "borderRadius": {"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},
+        "spacing": {"md":"24px","xs":"8px","xl":"48px","lg":"32px","sm":"16px","gutter":"20px","base":"4px","container-margin":"40px"},
+        "fontFamily": {"data-table":["Inter"],"body-md":["Inter"],"h2":["Inter"],"h3":["Inter"],"h1":["Inter"],"label-caps":["Inter"],"body-lg":["Inter"]},
+        "fontSize": {
+          "data-table":["13px",{"lineHeight":"1.4","letterSpacing":"0.01em","fontWeight":"500"}],
+          "body-md":["14px",{"lineHeight":"1.5","fontWeight":"400"}],
+          "h2":["24px",{"lineHeight":"1.3","fontWeight":"600"}],
+          "h3":["20px",{"lineHeight":"1.4","fontWeight":"600"}],
+          "h1":["36px",{"lineHeight":"1.2","letterSpacing":"-0.02em","fontWeight":"700"}],
+          "label-caps":["12px",{"lineHeight":"1","letterSpacing":"0.05em","fontWeight":"700"}],
+          "body-lg":["16px",{"lineHeight":"1.6","fontWeight":"400"}]
+        }
+      },
+    },
+  }
+</script>
+<style>
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px;}
+  ::-webkit-scrollbar-thumb:hover{background:#94a3b8;}
+  .glass-card{background:rgba(255,255,255,0.8);backdrop-filter:blur(12px);}
+
+  /* ── Excel-style filter row ── */
+  .xl-filter-row th{
+    background:#f8fafc;padding:3px 8px;border-bottom:1px solid #e2e8f0;
+    position:sticky;top:37px;z-index:9;
+  }
+  .col-filter{
+    width:100%;padding:2px 6px;font-size:11px;border-radius:4px;
+    border:1px solid #e2e8f0;background:#fff;outline:none;
+    font-family:Inter,sans-serif;color:#1e293b;transition:border .15s;
+  }
+  .col-filter:focus{border-color:#0a6c44;box-shadow:0 0 0 2px #0a6c4420;}
+  /* Sticky thead */
+  thead th{position:sticky;top:0;z-index:10;}
+  .xl-filter-row th{top:37px;}
+
+  /* Sort icons */
+  .sort-th{cursor:pointer;user-select:none;white-space:nowrap;}
+  .sort-th:hover{background:#f1f5f9!important;}
+  .sort-icon{font-size:9px;margin-left:3px;opacity:.45;}
+  .sorted-asc  .sort-icon::after{content:"▲";opacity:1;}
+  .sorted-desc .sort-icon::after{content:"▼";opacity:1;}
+  .sort-th:not(.sorted-asc):not(.sorted-desc) .sort-icon::after{content:"⇅";}
+
+  /* Pagination */
+  .pg-btn{
+    padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;
+    border:1px solid #e2e8f0;cursor:pointer;color:#475569;background:#fff;
+    transition:all .15s;
+  }
+  .pg-btn:hover{background:#f1f5f9;}
+  .pg-btn.pg-active{background:#002045;color:#fff;border-color:#002045;}
+  .pg-btn:disabled{opacity:.35;cursor:not-allowed;}
+
+  /* Positive / negative */
+  .val-pos{color:#0a6c44;font-weight:700;}
+  .val-neg{color:#ba1a1a;font-weight:700;}
+
+  /* Mini bar inside cell */
+  .mini-bar-wrap{display:flex;align-items:center;gap:5px;}
+  .mini-bar-bg{width:60px;height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden;flex-shrink:0;}
+  .mini-bar-fill{height:100%;border-radius:999px;background:#0a6c44;}
+</style>
+</head>
+<body class="bg-surface font-body-md text-on-surface overflow-hidden">
+
+<!-- ══════════════ TOP NAV (original) ══════════════ -->
+<header class="fixed top-0 left-0 w-full h-16 z-50 flex items-center justify-between px-6 bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm">
+  <div class="flex items-center gap-md">
+    <span class="text-xl font-black tracking-tight text-blue-900">AgriIntel</span>
+    <div class="h-8 w-[1px] bg-slate-200 hidden md:block mx-2"></div>
+    <h1 class="font-h3 text-h3 text-primary">Granular Urea</h1>
+  </div>
+  <div class="flex-1 max-w-xl px-12 hidden md:block">
+    <div class="relative group">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+      <input id="globalSearch" class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-secondary/20 text-body-md transition-all" placeholder="Search markets, symbols, or analytics..." type="text" oninput="onGlobalSearch(this.value)"/>
+    </div>
+  </div>
+  <div class="flex items-center gap-sm">
+    <div class="hidden lg:flex items-center gap-md mr-4">
+      <a class="text-slate-500 hover:text-blue-900 transition-colors font-semibold border-b-2 border-emerald-600 pb-1" href="#">Markets</a>
+      <a class="text-slate-500 hover:text-blue-900 transition-colors" href="#">Analytics</a>
+      <a class="text-slate-500 hover:text-blue-900 transition-colors" href="#">Supply Chain</a>
+      <a class="text-slate-500 hover:text-blue-900 transition-colors" href="#">Forecasts</a>
+    </div>
+    <button onclick="exportCurrentCSV()" class="bg-secondary text-on-secondary px-4 py-2 rounded-lg font-semibold flex items-center gap-xs hover:opacity-90 active:scale-95 transition-all">
+      <span class="material-symbols-outlined text-[20px]">file_download</span>
+      <span>Export Report</span>
+    </button>
+    <button class="p-2 text-slate-500 hover:bg-slate-50 rounded-full transition-all">
+      <span class="material-symbols-outlined">notifications</span>
+    </button>
+    <button class="p-2 text-slate-500 hover:bg-slate-50 rounded-full transition-all">
+      <span class="material-symbols-outlined">account_circle</span>
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════ SIDEBAR (original design, wired) ══════════════ -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-72 z-40 bg-primary dark:bg-slate-950 flex flex-col shadow-xl border-r border-slate-200">
+  <div class="p-6 space-y-6 overflow-y-auto flex-1">
+    <div class="flex items-center justify-between">
+      <h2 class="text-label-caps font-label-caps text-secondary-fixed uppercase tracking-wider">Market Filters</h2>
+      <button onclick="resetAllFilters()" class="text-[10px] text-slate-400 hover:text-white underline">Reset Filters</button>
+    </div>
+
+    <!-- Product Type tree -->
+    <div class="space-y-2">
+      <label class="text-slate-300 text-xs font-semibold">Product Type</label>
+      <div class="bg-white/5 rounded-lg p-2 space-y-1">
+        <div class="flex items-center gap-2 text-white text-xs py-1">
+          <span class="material-symbols-outlined text-[14px]">arrow_drop_down</span>
+          <span class="material-symbols-outlined text-[14px] text-emerald-400">layers</span>
+          <span>Nitrogenous Fertilizers</span>
+        </div>
+        <div id="chip-granular" onclick="toggleProduct('Granular Urea',this)" class="pl-6 flex items-center gap-2 text-emerald-400 text-xs py-1 bg-emerald-500/10 rounded border-l-2 border-emerald-500 cursor-pointer">
+          <span class="material-symbols-outlined text-[14px]">check_box</span>
+          <span>Granular Urea</span>
+        </div>
+        <div id="chip-prilled" onclick="toggleProduct('Prilled Urea',this)" class="pl-6 flex items-center gap-2 text-slate-400 text-xs py-1 cursor-pointer rounded">
+          <span class="material-symbols-outlined text-[14px]">check_box_outline_blank</span>
+          <span>Prilled Urea</span>
+        </div>
+        <div id="chip-sulfur" onclick="toggleProduct('Sulfur-Coated Urea',this)" class="pl-6 flex items-center gap-2 text-slate-400 text-xs py-1 cursor-pointer rounded">
+          <span class="material-symbols-outlined text-[14px]">check_box_outline_blank</span>
+          <span>Sulfur-Coated Urea</span>
+        </div>
+        <div id="chip-polymer" onclick="toggleProduct('Polymer-Coated Urea',this)" class="pl-6 flex items-center gap-2 text-slate-400 text-xs py-1 cursor-pointer rounded">
+          <span class="material-symbols-outlined text-[14px]">check_box_outline_blank</span>
+          <span>Polymer-Coated</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country Multi-select -->
+    <div class="space-y-2">
+      <label class="text-slate-300 text-xs font-semibold">Geographies</label>
+      <select id="geoSelect" class="w-full bg-white/5 border-none rounded-lg text-white text-xs h-24 focus:ring-emerald-500" multiple onchange="onGeoChange()">
+        <option value="Brazil"       selected>Brazil</option>
+        <option value="China"        selected>China</option>
+        <option value="Russia"       selected>Russia</option>
+        <option value="Saudi Arabia" selected>Saudi Arabia</option>
+        <option value="Egypt"        selected>Egypt</option>
+      </select>
+    </div>
+
+    <!-- Crop Application chips -->
+    <div class="space-y-2">
+      <label class="text-slate-300 text-xs font-semibold">Crop Application</label>
+      <div class="flex flex-wrap gap-2" id="cropChips">
+        <span data-crop="Wheat"    onclick="toggleCrop(this)" class="crop-chip px-2 py-1 rounded text-[10px] font-bold cursor-pointer" style="background:#9ff5c1;color:#002111;">WHEAT</span>
+        <span data-crop="Corn"     onclick="toggleCrop(this)" class="crop-chip px-2 py-1 rounded text-[10px] font-bold cursor-pointer" style="background:#9ff5c1;color:#002111;">CORN</span>
+        <span data-crop="Soybeans" onclick="toggleCrop(this)" class="crop-chip px-2 py-1 rounded text-[10px] font-bold cursor-pointer" style="background:#9ff5c1;color:#002111;">SOY</span>
+        <span data-crop="Sugar"    onclick="toggleCrop(this)" class="crop-chip px-2 py-1 rounded text-[10px] font-bold cursor-pointer" style="background:#9ff5c1;color:#002111;">SUGAR</span>
+        <span data-crop="Rice"     onclick="toggleCrop(this)" class="crop-chip px-2 py-1 rounded text-[10px] font-bold cursor-pointer" style="background:#9ff5c1;color:#002111;">RICE</span>
+      </div>
+    </div>
+
+    <!-- Price Range -->
+    <div class="space-y-3">
+      <div class="flex justify-between text-xs">
+        <span class="text-slate-300">Price Range</span>
+        <span class="text-emerald-400" id="priceRangeLabel">$200 – $600 /t</span>
+      </div>
+      <input id="priceRange" class="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500" type="range" min="100" max="600" value="600" oninput="onPriceRange(this.value)"/>
+    </div>
+
+    <!-- Input Costs -->
+    <div class="space-y-2">
+      <label class="text-slate-300 text-xs font-semibold">Input Cost Volatility</label>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-natgas" onclick="toggleRoute('Natural Gas',this)" class="p-2 rounded text-left transition-all" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);">
+          <span class="block text-[10px]" style="color:#34d399;">Natural Gas</span>
+          <span class="text-xs text-white">Henry Hub</span>
+        </button>
+        <button id="btn-coal" onclick="toggleRoute('Coal',this)" class="p-2 rounded text-left transition-all" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);">
+          <span class="block text-[10px]" style="color:#34d399;">Coal</span>
+          <span class="text-xs text-white">Newcastle</span>
+        </button>
+        <button id="btn-green" onclick="toggleRoute('Green',this)" class="p-2 rounded text-left transition-all" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);">
+          <span class="block text-[10px]" style="color:#34d399;">Green</span>
+          <span class="text-xs text-white">Electrolysis</span>
+        </button>
+        <button id="btn-ccs" onclick="toggleRoute('Carbon Capture',this)" class="p-2 rounded text-left transition-all" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);">
+          <span class="block text-[10px]" style="color:#34d399;">CCS</span>
+          <span class="text-xs text-white">Carbon Cap.</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Rows per page -->
+    <div class="space-y-2">
+      <label class="text-slate-300 text-xs font-semibold">Rows Per Page</label>
+      <select id="rowsPerPage" onchange="onPageSizeChange()" class="w-full bg-white/5 border border-white/10 rounded-lg text-white text-xs p-2 focus:ring-emerald-500">
+        <option value="5">5 rows</option>
+        <option value="10" selected>10 rows</option>
+        <option value="25">25 rows</option>
+        <option value="50">All</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Sidebar CTA -->
+  <div class="p-6 border-t border-white/10 space-y-3">
+    <button class="w-full bg-emerald-500 text-on-secondary py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-500/20 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined text-sm">bookmark</span>
+      Save Filter Preset
+    </button>
+    <div class="flex items-center gap-3 px-2">
+      <div class="w-8 h-8 rounded-full bg-slate-300 flex-shrink-0 overflow-hidden">
+        <img alt="Profile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4AAWE2g2XrbkbfJwapwb65oQNcDkifik7WlcPh3azOVR_Ge6dscaR92z03cXhAf51ex95Q0grou9bO5p2rqqAjUE3Xic4zaEXYKwoS_CsY3iM9OXeezoMhJyGKpjcUOChk_mDyqIFMAQBW9IbcLDl0_9Wslv2UWIhb12hyRemDRZsRPLqyAgChXrzrBhvGOHO0i1E5D6TvUZHQ8Muh6hsyM1gu4tc3wovBhBsazREIEFSa_KYaShjmNyTBrawyHrtC97AmdVSJxE"/>
+      </div>
+      <div>
+        <p class="text-white text-[11px] font-bold">Fertilizer Intel Hub</p>
+        <p class="text-slate-400 text-[10px]">Granular Urea Hub</p>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════ MAIN CONTENT (original layout) ══════════════ -->
+<main class="ml-72 mt-16 p-8 h-[calc(100vh-64px)] overflow-y-auto space-y-md">
+
+  <!-- Header & Date Filter (original) -->
+  <div class="flex items-end justify-between">
+    <div>
+      <h2 class="font-h1 text-h1 text-primary">Market Intelligence Dashboard</h2>
+      <p class="text-slate-500 mt-1">Real-time tracking of granular urea fundamentals across global nodes.</p>
+    </div>
+    <div class="flex bg-white p-1 rounded-lg border border-slate-200 shadow-sm">
+      <button onclick="setDateRange('1M',this)" class="px-4 py-1.5 rounded-md text-xs font-bold text-primary bg-slate-100 transition-all">1M</button>
+      <button onclick="setDateRange('3M',this)" class="px-4 py-1.5 rounded-md text-xs font-bold text-slate-500 hover:text-primary transition-all">3M</button>
+      <button onclick="setDateRange('1Y',this)" class="px-4 py-1.5 rounded-md text-xs font-bold text-slate-500 hover:text-primary transition-all">1Y</button>
+      <button onclick="setDateRange('MAX',this)" class="px-4 py-1.5 rounded-md text-xs font-bold text-slate-500 hover:text-primary transition-all">MAX</button>
+    </div>
+  </div>
+
+  <!-- ROW 1: Charts (original layout) -->
+  <div class="grid grid-cols-12 gap-md">
+
+    <!-- Price Trend Card (original) -->
+    <div class="col-span-12 lg:col-span-5 bg-white p-md rounded-xl shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-lg">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-secondary">trending_up</span>
+          <h3 class="font-h3 text-h3 text-primary">Price Index Evolution</h3>
+        </div>
+        <div class="flex gap-xs">
+          <select id="priceMarket" onchange="updatePriceCard()" class="text-[11px] border-slate-200 rounded p-1">
+            <option>Middle East FOB</option>
+            <option>NOLA Barge</option>
+            <option>Black Sea FOB</option>
+            <option>Egypt FOB</option>
+          </select>
+        </div>
+      </div>
+      <div class="h-64 relative">
+        <canvas id="priceChart"></canvas>
+      </div>
+      <div class="mt-4 flex justify-between items-center">
+        <div class="text-primary font-bold text-h2" id="priceVal">$300.00 <span id="priceChg" class="text-secondary text-sm font-medium">▲ +5.0%</span></div>
+        <span class="text-[10px] uppercase font-bold text-slate-400">Source: Fertlizers Final.xlsx</span>
+      </div>
+    </div>
+
+    <!-- Global Volume Mix (original) -->
+    <div class="col-span-12 lg:col-span-4 bg-white p-md rounded-xl shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-lg">
+        <h3 class="font-h3 text-h3 text-primary">Global Volume Mix</h3>
+        <div class="flex gap-2">
+          <span class="w-3 h-3 bg-secondary rounded-full"></span>
+          <span class="w-3 h-3 bg-primary rounded-full"></span>
+        </div>
+      </div>
+      <div class="space-y-4 h-64 overflow-y-auto pr-2" id="volumeMix">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Producer Stocks (original) -->
+    <div class="col-span-12 lg:col-span-3 bg-white p-md rounded-xl shadow-sm border border-slate-200">
+      <h3 class="font-h3 text-h3 text-primary mb-md">Producer Stocks</h3>
+      <div class="space-y-sm" id="producerStocks">
+        <!-- rendered by JS -->
+      </div>
+      <button class="w-full mt-4 py-2 text-xs font-bold text-slate-500 hover:text-primary transition-colors border border-dashed border-slate-300 rounded-lg">View Market Watchlist</button>
+    </div>
+  </div>
+
+  <!-- ROW 2 (original layout) -->
+  <div class="grid grid-cols-12 gap-md">
+
+    <!-- Product Description card (original) -->
+    <div class="col-span-12 md:col-span-3">
+      <div class="bg-primary text-white p-md rounded-xl shadow-lg h-full">
+        <h3 class="text-label-caps mb-sm flex items-center gap-xs">
+          <span class="material-symbols-outlined text-sm">info</span> Product Profile
+        </h3>
+        <h2 class="text-h3 font-h3 mb-md">Granular Urea</h2>
+        <p class="text-body-md opacity-80 leading-relaxed">
+          Granular Urea is a solid nitrogen fertilizer with 46% N content. Produced by reacting ammonia and carbon dioxide under high pressure. Its hard, large grains (2–4 mm) make it ideal for mechanical spreading and bulk blending.
+        </p>
+        <div class="mt-lg pt-md border-t border-white/10 space-y-2">
+          <div class="flex justify-between text-xs"><span class="opacity-60">N Content</span><span>46%</span></div>
+          <div class="flex justify-between text-xs"><span class="opacity-60">Grain Size</span><span>2–4 mm</span></div>
+          <div class="flex justify-between text-xs"><span class="opacity-60">Solubility</span><span>High (1,079 g/L)</span></div>
+          <div class="flex justify-between text-xs"><span class="opacity-60">Bulk Density</span><span>48 lbs/ft³</span></div>
+          <div class="flex justify-between text-xs"><span class="opacity-60">Ammonia Input</span><span>0.56 t / t urea</span></div>
+          <div class="flex justify-between text-xs"><span class="opacity-60">Nat Gas (plant)</span><span>4.1 mmbtu / t</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regional Fundamentals table (original, now with real data + filter + pagination) -->
+    <div class="col-span-12 md:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-h3 text-primary">Regional Fundamentals</h3>
+        <div class="relative">
+          <input id="regionSearch" class="text-xs py-1 px-2 border border-slate-200 rounded-md w-36" placeholder="Filter country…" type="text" oninput="onRegionSearch(this.value)"/>
+        </div>
+      </div>
+      <div class="overflow-x-auto flex-1">
+        <table class="w-full text-left">
+          <thead class="bg-surface sticky top-0 z-10">
+            <tr>
+              <th onclick="sortRegion('country')"    class="sort-th px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-surface">Country<span class="sort-icon"></span></th>
+              <th onclick="sortRegion('production')" class="sort-th px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right bg-surface">Production<span class="sort-icon"></span></th>
+              <th onclick="sortRegion('consumption')"class="sort-th px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right bg-surface">Consumption<span class="sort-icon"></span></th>
+              <th onclick="sortRegion('exports')"    class="sort-th px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right bg-surface">Exports<span class="sort-icon"></span></th>
+            </tr>
+            <tr class="xl-filter-row">
+              <th><input class="col-filter" placeholder="🔍" oninput="setRegionColFilter('country',this.value)"/></th>
+              <th><input class="col-filter" placeholder="🔍" oninput="setRegionColFilter('production',this.value)"/></th>
+              <th><input class="col-filter" placeholder="🔍" oninput="setRegionColFilter('consumption',this.value)"/></th>
+              <th><input class="col-filter" placeholder="🔍" oninput="setRegionColFilter('exports',this.value)"/></th>
+            </tr>
+          </thead>
+          <tbody id="regionBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="p-3 bg-surface-container-low flex justify-between items-center text-[10px] font-bold text-slate-400">
+        <span id="regionInfo">Showing 0 of 0 Regions</span>
+        <div class="flex gap-1" id="regionPagination"></div>
+      </div>
+    </div>
+
+    <!-- Crop Consumption table (replaces Futures & Spreads, same style) -->
+    <div class="col-span-12 md:col-span-4 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-h3 text-primary">Crop Urea Demand</h3>
+        <input id="cropTableSearch" class="text-xs py-1 px-2 border border-slate-200 rounded-md w-28" placeholder="Filter crop…" oninput="onCropSearch(this.value)"/>
+      </div>
+      <div class="overflow-x-auto flex-1">
+        <table class="w-full">
+          <thead class="bg-surface sticky top-0 z-10">
+            <tr>
+              <th onclick="sortCrop('crop')"             class="sort-th px-4 py-3 text-[11px] font-bold text-slate-500 uppercase text-left bg-surface">Crop<span class="sort-icon"></span></th>
+              <th onclick="sortCrop('urea_consumption')" class="sort-th px-4 py-3 text-[11px] font-bold text-slate-500 uppercase text-right bg-surface">Vol (mn t)<span class="sort-icon"></span></th>
+              <th onclick="sortCrop('price_per_ton')"    class="sort-th px-4 py-3 text-[11px] font-bold text-slate-500 uppercase text-right bg-surface">$/t<span class="sort-icon"></span></th>
+              <th onclick="sortCrop('change_pct')"       class="sort-th px-4 py-3 text-[11px] font-bold text-slate-500 uppercase text-right bg-surface">Chg%<span class="sort-icon"></span></th>
+            </tr>
+            <tr class="xl-filter-row">
+              <th><input class="col-filter" placeholder="🔍" oninput="setCropColFilter('crop',this.value)"/></th>
+              <th><input class="col-filter" placeholder="🔍" oninput="setCropColFilter('urea_consumption',this.value)"/></th>
+              <th><input class="col-filter" placeholder="🔍" oninput="setCropColFilter('price_per_ton',this.value)"/></th>
+              <th><input class="col-filter" placeholder="🔍" oninput="setCropColFilter('change_pct',this.value)"/></th>
+            </tr>
+          </thead>
+          <tbody id="cropBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="p-3 bg-surface-container-low flex justify-between items-center text-[10px] font-bold text-slate-400">
+        <span id="cropInfo"></span>
+        <div class="flex gap-1" id="cropPagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Hierarchy / Manufacturing Table (original design, real data + filters + pagination) -->
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+      <div>
+        <h3 class="font-h3 text-primary">Ammonia Manufacturing Routes & Value Chain</h3>
+        <p class="text-[11px] text-slate-500 font-medium">Detailed breakdown of production process inputs — Source: Fertlizers Final.xlsx</p>
+      </div>
+      <div class="flex gap-md items-center">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="w-3 h-3 rounded bg-emerald-500/10 border border-emerald-500"></span> Selected Segment
+        </div>
+        <input id="mfgSearch" class="text-xs py-1 px-2 border border-slate-200 rounded-md w-36" placeholder="Filter route…" oninput="onMfgSearch(this.value)"/>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left min-w-[900px]">
+        <thead>
+          <tr class="bg-surface text-[10px] font-black text-slate-400 uppercase tracking-widest">
+            <th onclick="sortMfg('route')"           class="sort-th px-6 py-4 bg-surface">Route<span class="sort-icon"></span></th>
+            <th onclick="sortMfg('category')"        class="sort-th px-6 py-4 bg-surface">Category<span class="sort-icon"></span></th>
+            <th onclick="sortMfg('feedstock')"       class="sort-th px-6 py-4 bg-surface">Feedstock<span class="sort-icon"></span></th>
+            <th onclick="sortMfg('electricity_mwh')" class="sort-th px-6 py-4 bg-surface text-right">Electricity (MWh/t)<span class="sort-icon"></span></th>
+            <th onclick="sortMfg('co2_intensity')"   class="sort-th px-6 py-4 bg-surface text-right">CO₂ (tCO₂/t)<span class="sort-icon"></span></th>
+            <th onclick="sortMfg('mdea')"            class="sort-th px-6 py-4 bg-surface">MDEA<span class="sort-icon"></span></th>
+          </tr>
+          <tr class="xl-filter-row">
+            <th class="px-6 py-1 bg-surface"><input class="col-filter" placeholder="🔍" oninput="setMfgColFilter('route',this.value)"/></th>
+            <th class="px-6 py-1 bg-surface"><input class="col-filter" placeholder="🔍" oninput="setMfgColFilter('category',this.value)"/></th>
+            <th class="px-6 py-1 bg-surface"><input class="col-filter" placeholder="🔍" oninput="setMfgColFilter('feedstock',this.value)"/></th>
+            <th class="px-6 py-1 bg-surface"><input class="col-filter" placeholder="🔍" oninput="setMfgColFilter('electricity_mwh',this.value)"/></th>
+            <th class="px-6 py-1 bg-surface"><input class="col-filter" placeholder="🔍" oninput="setMfgColFilter('co2_intensity',this.value)"/></th>
+            <th class="px-6 py-1 bg-surface"><input class="col-filter" placeholder="🔍" oninput="setMfgColFilter('mdea',this.value)"/></th>
+          </tr>
+        </thead>
+        <tbody id="mfgBody" class="divide-y divide-slate-100 font-data-table"></tbody>
+      </table>
+    </div>
+    <div class="px-6 py-3 bg-surface-container-low flex justify-between items-center text-[10px] font-bold text-slate-400">
+      <span id="mfgInfo"></span>
+      <div class="flex gap-1" id="mfgPagination"></div>
+    </div>
+  </div>
+
+  <!-- spacer -->
+  <div class="h-8"></div>
+</main>
+
+<!-- Floating map (original) -->
+<div class="fixed bottom-10 right-10 w-48 h-48 rounded-full border-4 border-white shadow-2xl overflow-hidden pointer-events-none opacity-20 hover:opacity-100 transition-opacity">
+  <img alt="Market Geographic Map" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAV7Rya-bbkSoUfoxLfBwKiGjU-x6A0TFhC6Blcl9jG1y_q75PkGoxpKmXtIFeLtgOituxROM7va5tIH_ohtn7JAV37aCUGqUojLIeZNqQ1Xg0ASvtxi3fiDrkkQYucumbk5mUKz4X-RqWbI76-oQTxj3wc_DY6b_P2TOdSMjH0TqHpybsphcINq9ZaBc61VYoChzaMJDlSdpq0c6LCZCfG-0ZhH-_8e134eWx3L861VJDKQUdMbcrjsaiIImplGVExw3sh0rSY71k"/>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     DATA & LOGIC
+══════════════════════════════════════════════════════ -->
+<script>
+// ── REAL DATA from Fertlizers Final.xlsx ─────────────────────
+
+const REGION_DATA = [
+  { country:"Brazil",       production:5,   consumption:2,  imports:1,   exports:3  },
+  { country:"China",        production:60,  consumption:30, imports:2,   exports:30 },
+  { country:"Russia",       production:80,  consumption:40, imports:0,   exports:40 },
+  { country:"Saudi Arabia", production:200, consumption:160,imports:0,   exports:40 },
+  { country:"Egypt",        production:70,  consumption:50, imports:0.5, exports:20 },
+];
+
+const CROP_DATA = [
+  { crop:"Wheat",    urea_consumption:40,  price_per_ton:300, change_pct:5,  top_consumer:"Egypt",  top_producer:"Russia", top_exporter:"US",      top_importer:"Egypt"  },
+  { crop:"Corn",     urea_consumption:60,  price_per_ton:500, change_pct:2,  top_consumer:"China",  top_producer:"US",     top_exporter:"Ukraine", top_importer:"China"  },
+  { crop:"Soybeans", urea_consumption:70,  price_per_ton:500, change_pct:2,  top_consumer:"China",  top_producer:"US",     top_exporter:"US",      top_importer:"China"  },
+  { crop:"Sugar",    urea_consumption:100, price_per_ton:200, change_pct:-2, top_consumer:"Brazil", top_producer:"Brazil", top_exporter:"Brazil",  top_importer:"Europe" },
+  { crop:"Rice",     urea_consumption:200, price_per_ton:300, change_pct:-4, top_consumer:"China",  top_producer:"China",  top_exporter:"India",   top_importer:"Egypt"  },
+];
+
+const MFG_DATA = [
+  { route:"Natural Gas SMR",      category:"Natural Gas",    feedstock:"19.9 mmbtu gas", electricity_mwh:0.08, co2_intensity:1.8, mdea:"Yes" },
+  { route:"Natural Gas ATR",      category:"Natural Gas",    feedstock:"24.5 mmbtu gas", electricity_mwh:0.28, co2_intensity:1.6, mdea:"Yes" },
+  { route:"SMR with CCS",         category:"Carbon Capture", feedstock:"19.9 mmbtu gas", electricity_mwh:0.28, co2_intensity:0.1, mdea:"Yes" },
+  { route:"ATR with CCS",         category:"Carbon Capture", feedstock:"24.5 mmbtu gas", electricity_mwh:0.42, co2_intensity:0.1, mdea:"Yes" },
+  { route:"Methane Pyrolysis",    category:"Green",          feedstock:"38.4 mmbtu gas", electricity_mwh:2.33, co2_intensity:0.0, mdea:"No"  },
+  { route:"Coal Gasification",    category:"Coal",           feedstock:"0.78 t coal",    electricity_mwh:1.03, co2_intensity:3.2, mdea:"Yes" },
+  { route:"Coal with CCS",        category:"Carbon Capture", feedstock:"0.78 t coal",    electricity_mwh:1.36, co2_intensity:0.2, mdea:"Yes" },
+  { route:"Electrolysis",         category:"Green",          feedstock:"0",              electricity_mwh:10.0, co2_intensity:0.0, mdea:"No"  },
+  { route:"Biomass Gasification", category:"Green",          feedstock:"0.78 t biomass", electricity_mwh:0.39, co2_intensity:0.0, mdea:"Yes" },
+];
+
+const STOCK_DATA = [
+  { ticker:"ABUK",  name:"Abu Kir",          exchange:"EGX",    price:100, change:5,  color:"bg-blue-100 text-blue-800"  },
+  { ticker:"MPCO",  name:"Mopco",            exchange:"EGX",    price:70,  change:1,  color:"bg-emerald-100 text-emerald-800" },
+  { ticker:"YAR",   name:"Yara International",exchange:"OSLO",  price:20,  change:2,  color:"bg-slate-100 text-slate-700" },
+  { ticker:"SABIC", name:"SABIC",            exchange:"Tadawul",price:30,  change:-1, color:"bg-amber-100 text-amber-800" },
+  { ticker:"CF",    name:"CF Industries",    exchange:"NASDAQ", price:26,  change:-5, color:"bg-red-100 text-red-800"    },
+];
+
+// Price data per market (simulated from crop urea data price ranges)
+const PRICE_SERIES = {
+  "Middle East FOB": [300,310,290,320,315,340,360,355,370,380,395,400],
+  "NOLA Barge":      [340,345,330,360,358,375,390,385,400,415,420,430],
+  "Black Sea FOB":   [280,295,275,300,305,320,335,330,345,358,365,370],
+  "Egypt FOB":       [310,320,305,335,330,350,368,362,375,385,392,398],
+};
+
+// ── STATE ─────────────────────────────────────────────────────
+let activeGeos    = new Set(["Brazil","China","Russia","Saudi Arabia","Egypt"]);
+let activeProducts= new Set(["Granular Urea"]);
+// all crops active by default — chips already shown correctly in HTML
+let activeCrops   = new Set(["Wheat","Corn","Soybeans","Sugar","Rice"]);
+// all routes active by default
+let activeRoutes  = new Set(["Natural Gas","Coal","Green","Carbon Capture"]);
+let priceMaxFilter = 600; // price range slider upper bound
+let globalSearch  = "";
+
+// Region table state
+let regionPage=1, regionPageSize=10, regionSort={col:null,dir:'asc'}, regionColF={}, regionSearch='';
+// Crop table state
+let cropPage=1,   cropPageSize=10,   cropSort={col:null,dir:'asc'},   cropColF={},   cropSearch='';
+// Mfg table state
+let mfgPage=1,    mfgPageSize=10,    mfgSort={col:null,dir:'asc'},    mfgColF={},    mfgSearch='';
+
+// ── HELPERS ───────────────────────────────────────────────────
+function filterRows(rows, colFilters, searchStr, fields) {
+  const q = (searchStr || '').toLowerCase();
+  return rows.filter(r => {
+    if (q && !fields.some(f => String(r[f] ?? '').toLowerCase().includes(q))) return false;
+    return Object.entries(colFilters).every(([k, v]) =>
+      !v || String(r[k] ?? '').toLowerCase().includes(v.toLowerCase())
+    );
+  });
+}
+
+function sortRows(rows, col, dir) {
+  if (!col) return rows;
+  return [...rows].sort((a, b) => {
+    let av = a[col], bv = b[col];
+    if (av == null) av = ''; if (bv == null) bv = '';
+    const an = Number(av), bn = Number(bv);
+    if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+    return dir === 'asc' ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+  });
+}
+
+function paginate(rows, page, size) {
+  return rows.slice((page - 1) * size, page * size);
+}
+
+function renderPagination(containerId, current, total, onPage) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (total <= 1) { el.innerHTML = ''; return; }
+  let h = `<button class="pg-btn" onclick="${onPage}(${current - 1})" ${current <= 1 ? 'disabled' : ''}>‹</button>`;
+  for (let p = 1; p <= total; p++)
+    h += `<button class="pg-btn ${p === current ? 'pg-active' : ''}" onclick="${onPage}(${p})">${p}</button>`;
+  h += `<button class="pg-btn" onclick="${onPage}(${current + 1})" ${current >= total ? 'disabled' : ''}>›</button>`;
+  el.innerHTML = h;
+}
+
+function pctHTML(v) {
+  const color = v > 0 ? '#0a6c44' : '#ba1a1a';
+  return `<span style="color:${color};font-weight:700">${v > 0 ? '▲' : '▼'} ${v}%</span>`;
+}
+
+function miniBar(v, max, color) {
+  const pct = Math.round((Number(v) / Math.max(Number(max), 1)) * 100);
+  return `<div style="display:flex;align-items:center;gap:5px;">
+    <span style="min-width:28px;font-size:11px;font-weight:700">${v}</span>
+    <div style="width:60px;height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden;flex-shrink:0;">
+      <div style="width:${pct}%;height:100%;background:${color};border-radius:999px;"></div>
+    </div>
+  </div>`;
+}
+
+function co2Color(v) {
+  if (v <= 0.1) return '#0a6c44';
+  if (v <= 1)   return '#f59e0b';
+  return '#ba1a1a';
+}
+
+// badge using inline styles — no dynamic Tailwind classes
+function badgeHTML(cat) {
+  const styles = {
+    'Natural Gas':    'background:#dbeafe;color:#1d4ed8',
+    'Carbon Capture': 'background:#f3e8ff;color:#7e22ce',
+    'Green':          'background:#d1fae5;color:#065f46',
+    'Coal':           'background:#e5e7eb;color:#374151',
+  };
+  const s = styles[cat] || 'background:#f1f5f9;color:#475569';
+  return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;${s}">${cat}</span>`;
+}
+
+function pageSize() { return Number(document.getElementById('rowsPerPage').value); }
+
+// ── REGION TABLE ──────────────────────────────────────────────
+function getRegionRows() {
+  let rows = REGION_DATA.filter(r => activeGeos.has(r.country));
+  rows = filterRows(rows, regionColF, regionSearch || globalSearch, ['country','production','consumption','imports','exports']);
+  return sortRows(rows, regionSort.col, regionSort.dir);
+}
+
+function renderRegionTable() {
+  const all = getRegionRows();
+  const ps  = pageSize(); regionPageSize = ps;
+  const total = Math.max(1, Math.ceil(all.length / ps));
+  if (regionPage > total) regionPage = total;
+  const slice = paginate(all, regionPage, ps);
+  const maxP = Math.max(...REGION_DATA.map(r => r.production), 1);
+  const maxE = Math.max(...REGION_DATA.map(r => r.exports), 1);
+
+  document.getElementById('regionBody').innerHTML = slice.length
+    ? slice.map(r => `
+      <tr class="hover:bg-slate-50 transition-colors">
+        <td class="px-4 py-2.5 text-xs font-semibold">${r.country}</td>
+        <td class="px-4 py-2.5 text-xs">${miniBar(r.production, maxP, '#002045')}</td>
+        <td class="px-4 py-2.5 text-xs text-right">${r.consumption}M</td>
+        <td class="px-4 py-2.5 text-xs">${miniBar(r.exports, maxE, '#0a6c44')}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="4" style="padding:32px;text-align:center;color:#94a3b8;font-size:12px;font-style:italic;">No countries match the selected filters.</td></tr>`;
+
+  const s = all.length ? (regionPage - 1) * ps + 1 : 0;
+  const e = Math.min(regionPage * ps, all.length);
+  document.getElementById('regionInfo').textContent = `Showing ${s}–${e} of ${all.length} Regions`;
+  renderPagination('regionPagination', regionPage, total, 'goRegionPage');
+}
+
+function setRegionColFilter(k, v) { regionColF[k] = v; regionPage = 1; renderRegionTable(); }
+function goRegionPage(p) { regionPage = p; renderRegionTable(); }
+function sortRegion(col) {
+  regionSort.dir = regionSort.col === col && regionSort.dir === 'asc' ? 'desc' : 'asc';
+  regionSort.col = col; regionPage = 1; renderRegionTable();
+}
+
+// ── CROP TABLE ────────────────────────────────────────────────
+function getCropRows() {
+  let rows = CROP_DATA.filter(r =>
+    activeCrops.has(r.crop) && r.price_per_ton <= priceMaxFilter
+  );
+  rows = filterRows(rows, cropColF, cropSearch || globalSearch, ['crop','urea_consumption','price_per_ton','change_pct']);
+  return sortRows(rows, cropSort.col, cropSort.dir);
+}
+
+function renderCropTable() {
+  const all  = getCropRows();
+  const ps   = pageSize(); cropPageSize = ps;
+  const total = Math.max(1, Math.ceil(all.length / ps));
+  if (cropPage > total) cropPage = total;
+  const slice = paginate(all, cropPage, ps);
+  const maxV  = Math.max(...CROP_DATA.map(r => r.urea_consumption), 1);
+
+  document.getElementById('cropBody').innerHTML = slice.length
+    ? slice.map(r => `
+      <tr class="hover:bg-slate-50 transition-colors">
+        <td class="px-4 py-3 text-xs font-bold" style="color:#002045;display:flex;align-items:center;gap:6px;">
+          <span style="width:8px;height:8px;border-radius:50%;background:${r.change_pct >= 0 ? '#0a6c44' : '#ba1a1a'};flex-shrink:0;display:inline-block;"></span>
+          ${r.crop}
+        </td>
+        <td class="px-4 py-3 text-xs">${miniBar(r.urea_consumption, maxV, '#0a6c44')}</td>
+        <td class="px-4 py-3 text-xs text-right font-medium">$${r.price_per_ton}</td>
+        <td class="px-4 py-3 text-xs text-right">${pctHTML(r.change_pct)}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="4" style="padding:32px;text-align:center;color:#94a3b8;font-size:12px;font-style:italic;">No crops match the selected filters.</td></tr>`;
+
+  const s = all.length ? (cropPage - 1) * ps + 1 : 0;
+  document.getElementById('cropInfo').textContent = `${s}–${Math.min(cropPage * ps, all.length)} of ${all.length}`;
+  renderPagination('cropPagination', cropPage, total, 'goCropPage');
+}
+
+function setCropColFilter(k, v) { cropColF[k] = v; cropPage = 1; renderCropTable(); }
+function goCropPage(p) { cropPage = p; renderCropTable(); }
+function sortCrop(col) {
+  cropSort.dir = cropSort.col === col && cropSort.dir === 'asc' ? 'desc' : 'asc';
+  cropSort.col = col; cropPage = 1; renderCropTable();
+}
+
+// ── MFG TABLE ─────────────────────────────────────────────────
+function getMfgRows() {
+  let rows = MFG_DATA.filter(r => activeRoutes.has(r.category));
+  rows = filterRows(rows, mfgColF, mfgSearch || globalSearch, ['route','category','feedstock','electricity_mwh','co2_intensity','mdea']);
+  return sortRows(rows, mfgSort.col, mfgSort.dir);
+}
+
+function renderMfgTable() {
+  const all   = getMfgRows();
+  const ps    = pageSize(); mfgPageSize = ps;
+  const total = Math.max(1, Math.ceil(all.length / ps));
+  if (mfgPage > total) mfgPage = total;
+  const slice = paginate(all, mfgPage, ps);
+
+  document.getElementById('mfgBody').innerHTML = slice.length
+    ? slice.map(r => {
+        const isGreen  = r.co2_intensity === 0;
+        const co2c = co2Color(r.co2_intensity);
+        const rowStyle = isGreen
+          ? 'background:rgba(16,185,129,.04);border-left:3px solid #0a6c44;'
+          : '';
+        return `<tr style="${rowStyle}">
+          <td class="px-6 py-4">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="material-symbols-outlined" style="color:#94a3b8;font-size:16px;">${isGreen ? 'check_circle' : 'chevron_right'}</span>
+              <span style="font-weight:700;color:${isGreen ? '#065f46' : '#002045'}">${r.route}</span>
+              ${isGreen ? '<span style="font-size:9px;background:#d1fae5;color:#065f46;padding:2px 6px;border-radius:4px;font-weight:800;">LOW CO₂</span>' : ''}
+            </div>
+          </td>
+          <td class="px-6 py-4">${badgeHTML(r.category)}</td>
+          <td class="px-6 py-4 text-xs" style="color:#64748b;">${r.feedstock}</td>
+          <td class="px-6 py-4 text-right text-xs font-semibold">${r.electricity_mwh}</td>
+          <td class="px-6 py-4 text-right">
+            <span style="font-weight:700;font-size:12px;color:${co2c}">${r.co2_intensity}</span>
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${co2c};margin-left:4px;"></span>
+          </td>
+          <td class="px-6 py-4 text-xs">${r.mdea === 'Yes'
+            ? '<span style="color:#0a6c44;font-weight:700;">✓ Yes</span>'
+            : '<span style="color:#94a3b8;">No</span>'}</td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="6" style="padding:40px;text-align:center;color:#94a3b8;font-size:12px;font-style:italic;">No routes match the current filters.</td></tr>`;
+
+  const s = all.length ? (mfgPage - 1) * ps + 1 : 0;
+  document.getElementById('mfgInfo').textContent = `Showing ${s}–${Math.min(mfgPage * ps, all.length)} of ${all.length} routes`;
+  renderPagination('mfgPagination', mfgPage, total, 'goMfgPage');
+}
+
+function setMfgColFilter(k, v) { mfgColF[k] = v; mfgPage = 1; renderMfgTable(); }
+function goMfgPage(p) { mfgPage = p; renderMfgTable(); }
+function sortMfg(col) {
+  mfgSort.dir = mfgSort.col === col && mfgSort.dir === 'asc' ? 'desc' : 'asc';
+  mfgSort.col = col; mfgPage = 1; renderMfgTable();
+}
+
+// rows-per-page changed
+function onPageSizeChange() {
+  regionPage = 1; cropPage = 1; mfgPage = 1;
+  renderRegionTable(); renderCropTable(); renderMfgTable();
+}
+
+// ── VOLUME MIX BARS (original design, real data) ──────────────
+function renderVolumeMix() {
+  const rows = REGION_DATA.filter(r => activeGeos.has(r.country));
+  const maxP = Math.max(...rows.map(r=>r.production),1);
+  const el = document.getElementById('volumeMix');
+  if (!rows.length) { el.innerHTML='<p class="text-slate-400 text-xs italic">No geographies selected.</p>'; return; }
+  el.innerHTML = rows.map(r => {
+    const pPct = Math.round((r.production/maxP)*100);
+    const isExporter = r.exports > 5;
+    const barColor = isExporter ? '#0a6c44' : '#002045';
+    return `<div>
+      <div class="flex justify-between text-xs mb-1">
+        <span class="font-semibold">${r.country} (${isExporter?'Export':'Domestic'})</span>
+        <span>${r.production}M Tons</span>
+      </div>
+      <div style="width:100%;background:#f1f5f9;height:8px;border-radius:999px;overflow:hidden;">
+        <div style="width:${pPct}%;background:${barColor};height:100%;border-radius:999px;transition:width .4s;"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PRODUCER STOCKS (real data) ────────────────────────────────
+function renderStocks() {
+  const el = document.getElementById('producerStocks');
+  el.innerHTML = STOCK_DATA.map(s => `
+    <div class="flex items-center justify-between p-3 bg-surface rounded-lg hover:bg-slate-50 transition-all border border-transparent hover:border-slate-200">
+      <div class="flex items-center gap-sm">
+        <div class="w-8 h-8 ${s.color} rounded flex items-center justify-center font-bold text-xs">${s.ticker}</div>
+        <div>
+          <p class="text-xs font-bold text-primary">${s.name}</p>
+          <p class="text-[10px] text-slate-500">${s.exchange}: ${s.ticker}</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-xs font-bold">$${s.price}</p>
+        <p class="text-[10px] ${s.change>=0?'text-secondary':'text-error'} font-medium">${s.change>=0?'▲':'▼'} ${Math.abs(s.change)}%</p>
+      </div>
+    </div>`).join('');
+}
+
+// ── PRICE CHART (Chart.js) ─────────────────────────────────────
+let priceChartInstance = null;
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function updatePriceCard() {
+  const market = document.getElementById('priceMarket').value;
+  const series = PRICE_SERIES[market] || PRICE_SERIES["Middle East FOB"];
+  const last = series[series.length-1];
+  const prev = series[series.length-2];
+  const chg  = ((last-prev)/prev*100).toFixed(1);
+  const isUp = Number(chg) >= 0;
+
+  document.getElementById('priceVal').innerHTML =
+    `$${last.toFixed(2)} <span style="color:${isUp?'#0a6c44':'#ba1a1a'};font-size:14px;font-weight:600">${isUp?'▲':'▼'} ${Math.abs(chg)}%</span>`;
+
+  const ctx = document.getElementById('priceChart').getContext('2d');
+
+  if (priceChartInstance) priceChartInstance.destroy();
+
+  priceChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: MONTHS.slice(0, series.length),
+      datasets: [{
+        data: series,
+        borderColor: '#0a6c44',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#0a6c44',
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        fill: true,
+        backgroundColor: (ctx) => {
+          const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 0, ctx.chart.height);
+          gradient.addColorStop(0, 'rgba(10,108,68,0.18)');
+          gradient.addColorStop(1, 'rgba(10,108,68,0)');
+          return gradient;
+        },
+        tension: 0.4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#002045',
+          titleColor: '#94a3b8',
+          bodyColor: '#fff',
+          bodyFont: { weight: 'bold', size: 13 },
+          callbacks: { label: ctx => ` $${ctx.parsed.y}` }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: '#94a3b8', font: { size: 10, family: 'Inter' } }
+        },
+        y: {
+          grid: { color: '#f1f5f9', lineWidth: 1 },
+          ticks: {
+            color: '#94a3b8', font: { size: 10, family: 'Inter' },
+            callback: v => `$${v}`
+          }
+        }
+      }
+    }
+  });
+}
+
+// ── SIDEBAR ACTIONS ────────────────────────────────────────────
+
+// Product Type — toggles visual + filters Manufacturing table
+function toggleProduct(prod, el) {
+  const icon = el.querySelector('.material-symbols-outlined');
+  const isOn = activeProducts.has(prod);
+  if (isOn) {
+    activeProducts.delete(prod);
+    icon.textContent = 'check_box_outline_blank';
+    el.style.cssText = '';
+    el.className = 'pl-6 flex items-center gap-2 text-slate-400 text-xs py-1 cursor-pointer rounded';
+  } else {
+    activeProducts.add(prod);
+    icon.textContent = 'check_box';
+    el.className = 'pl-6 flex items-center gap-2 text-xs py-1 cursor-pointer rounded border-l-2';
+    el.style.cssText = 'color:#34d399;background:rgba(16,185,129,.1);border-color:#10b981;';
+  }
+  // Filter mfg table: show routes relevant to selected products
+  mfgPage = 1; renderMfgTable();
+}
+
+// Geographies — filter Region table + Volume Mix chart
+function onGeoChange() {
+  activeGeos.clear();
+  Array.from(document.getElementById('geoSelect').selectedOptions).forEach(o => activeGeos.add(o.value));
+  regionPage = 1;
+  renderRegionTable();
+  renderVolumeMix();
+}
+
+// Crop chips — filter Crop table
+function toggleCrop(el) {
+  const crop = el.dataset.crop;
+  if (activeCrops.has(crop)) {
+    activeCrops.delete(crop);
+    el.style.background = 'rgba(255,255,255,.1)';
+    el.style.color = '#cbd5e1';
+  } else {
+    activeCrops.add(crop);
+    el.style.background = '#9ff5c1';
+    el.style.color = '#002111';
+  }
+  cropPage = 1; renderCropTable();
+}
+
+// Route buttons — filter Manufacturing table
+function toggleRoute(route, btn) {
+  const label = btn.querySelector('span:first-child');
+  if (activeRoutes.has(route)) {
+    activeRoutes.delete(route);
+    btn.style.background = 'rgba(255,255,255,.05)';
+    btn.style.borderColor = 'rgba(255,255,255,.1)';
+    label.style.color = '#94a3b8';
+  } else {
+    activeRoutes.add(route);
+    btn.style.background = 'rgba(16,185,129,.1)';
+    btn.style.borderColor = 'rgba(16,185,129,.3)';
+    label.style.color = '#34d399';
+  }
+  mfgPage = 1; renderMfgTable();
+}
+
+// Price range — filter Crop table by max price
+function onPriceRange(v) {
+  priceMaxFilter = Number(v);
+  document.getElementById('priceRangeLabel').textContent = `$200 – $${v} /t`;
+  cropPage = 1; renderCropTable();
+}
+
+// Date range buttons — just visual toggle
+function setDateRange(range, btn) {
+  document.querySelectorAll('[onclick^="setDateRange"]').forEach(b => {
+    b.className = 'px-4 py-1.5 rounded-md text-xs font-bold text-slate-500 hover:text-primary transition-all';
+  });
+  btn.className = 'px-4 py-1.5 rounded-md text-xs font-bold text-primary bg-slate-100 transition-all';
+}
+
+// Top-nav global search — filters all three tables
+function onGlobalSearch(v) {
+  globalSearch = v;
+  regionPage = 1; cropPage = 1; mfgPage = 1;
+  renderRegionTable(); renderCropTable(); renderMfgTable();
+}
+
+// Table search boxes
+function onRegionSearch(v) { regionSearch = v; regionPage = 1; renderRegionTable(); }
+function onCropSearch(v)   { cropSearch   = v; cropPage   = 1; renderCropTable();   }
+function onMfgSearch(v)    { mfgSearch    = v; mfgPage    = 1; renderMfgTable();    }
+
+// Reset everything
+function resetAllFilters() {
+  activeGeos     = new Set(["Brazil","China","Russia","Saudi Arabia","Egypt"]);
+  activeProducts = new Set(["Granular Urea"]);
+  activeCrops    = new Set(["Wheat","Corn","Soybeans","Sugar","Rice"]);
+  activeRoutes   = new Set(["Natural Gas","Coal","Green","Carbon Capture"]);
+  priceMaxFilter = 600;
+  globalSearch   = ''; regionSearch = ''; cropSearch = ''; mfgSearch = '';
+
+  // Reset inputs
+  const gs = document.getElementById('globalSearch'); if (gs) gs.value = '';
+  const rs = document.getElementById('regionSearch'); if (rs) rs.value = '';
+  const cs = document.getElementById('cropTableSearch'); if (cs) cs.value = '';
+  const ms = document.getElementById('mfgSearch'); if (ms) ms.value = '';
+  document.querySelectorAll('.col-filter').forEach(i => i.value = '');
+  regionColF = {}; cropColF = {}; mfgColF = {};
+
+  // Reset geo select
+  Array.from(document.getElementById('geoSelect').options).forEach(o => o.selected = true);
+
+  // Reset crop chips — inline style (Tailwind CDN can't scan dynamic classes)
+  document.querySelectorAll('.crop-chip').forEach(c => {
+    c.style.background = '#9ff5c1';
+    c.style.color = '#002111';
+  });
+
+  // Reset route buttons — all active
+  ['btn-natgas','btn-coal','btn-green','btn-ccs'].forEach(id => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.style.background = 'rgba(16,185,129,.1)';
+    b.style.borderColor = 'rgba(16,185,129,.3)';
+    b.querySelector('span:first-child').style.color = '#34d399';
+  });
+
+  // Reset price range
+  const pr = document.getElementById('priceRange'); if (pr) pr.value = 600;
+  document.getElementById('priceRangeLabel').textContent = '$200 – $600 /t';
+
+  // Reset product chips
+  ['chip-granular','chip-prilled','chip-sulfur','chip-polymer'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id === 'chip-granular') {
+      el.className = 'pl-6 flex items-center gap-2 text-xs py-1 cursor-pointer rounded border-l-2';
+      el.style.cssText = 'color:#34d399;background:rgba(16,185,129,.1);border-color:#10b981;';
+      el.querySelector('.material-symbols-outlined').textContent = 'check_box';
+    } else {
+      el.className = 'pl-6 flex items-center gap-2 text-slate-400 text-xs py-1 cursor-pointer rounded';
+      el.style.cssText = '';
+      el.querySelector('.material-symbols-outlined').textContent = 'check_box_outline_blank';
+    }
+  });
+
+  regionPage = 1; cropPage = 1; mfgPage = 1;
+  renderAll();
+}
+
+function exportCurrentCSV() {
+  const rows = getMfgRows();
+  const headers = ['Route','Category','Feedstock','Electricity (MWh/t)','CO2 (tCO2/t)','MDEA'];
+  const lines = rows.map(r =>
+    [r.route, r.category, r.feedstock, r.electricity_mwh, r.co2_intensity, r.mdea]
+      .map(v => `"${v}"`).join(',')
+  );
+  const csv = [headers.join(','), ...lines].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'fertilizer_market_export.csv'; a.click();
+}
+
+// ── RENDER ALL ────────────────────────────────────────────────
+function renderAll() {
+  renderVolumeMix();
+  renderStocks();
+  renderRegionTable();
+  renderCropTable();
+  renderMfgTable();
+  updatePriceCard();
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
